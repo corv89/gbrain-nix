@@ -4,8 +4,9 @@
 # runners for public repos). The two images are combined into a multi-arch
 # manifest so `podman pull ghcr.io/corv89/gbrain:latest` works anywhere.
 #
-# The build uses the Nix devShell (flake.nix) for a reproducible toolchain,
-# then scripts/build.sh compiles the binary and the Containerfile packages it.
+# The build is a Nix derivation (packages.gbrain in flake.nix): it fetches
+# garrytan/gbrain at a pinned rev and compiles the binary with bun. The
+# Containerfile then packages the binary into the image.
 
 name: gbrain-image
 
@@ -51,7 +52,9 @@ jobs:
 
       - name: Build gbrain binary
         run: |
-          nix develop --command bash scripts/build.sh
+          nix build .#gbrain
+          mkdir -p bin
+          cp result/bin/* bin/
 
       - name: Build OCI image
         run: |
