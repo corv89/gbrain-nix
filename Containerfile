@@ -16,10 +16,11 @@ RUN microdnf install -y ca-certificates tzdata && microdnf clean all
 # The self-contained gbrain binary from scripts/build.sh.
 COPY bin/gbrain /usr/local/bin/gbrain
 
-# Non-root user for running the MCP server.
-RUN microdnf install -y shadow-utils && \
-    useradd --system --uid 65534 --no-create-home --shell /sbin/nologin gbrain && \
-    microdnf clean all
+# Non-root user for running the MCP server. fedora-minimal already ships
+# `nobody` at UID 65534, so only create the user if the UID is still free.
+RUN microdnf install -y shadow-utils && microdnf clean all && \
+    (id -u 65534 >/dev/null 2>&1 || \
+     useradd --system --uid 65534 --no-create-home --shell /sbin/nologin gbrain)
 
 USER 65534:65534
 WORKDIR /data
