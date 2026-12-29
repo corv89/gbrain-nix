@@ -4,7 +4,11 @@
 #
 # Build: podman build -t ghcr.io/corv89/gbrain:latest -f Containerfile .
 
-FROM quay.io/fedora/fedora-minimal:latest
+# Pinned to the digest of the :latest multi-arch index (2026-12-29).
+# To bump, resolve the new digest:
+#   curl -sI -H "Accept: application/vnd.oci.image.index.v1+json" \
+#     https://quay.io/v2/fedora/fedora-minimal/manifests/latest | grep -i docker-content-digest
+FROM quay.io/fedora/fedora-minimal:latest@sha256:f4ab353c61c58ac1a765bee4b7afa7d7ce2dc369e984108b7a57c637ce2fa124
 
 # CA certs for HTTPS (LLM providers, Postgres over TLS) and timezone data.
 RUN microdnf install -y ca-certificates tzdata && microdnf clean all
