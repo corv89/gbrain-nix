@@ -1,0 +1,12 @@
+# Build artifacts
+build/
+bin/
+result
+result-*
+
+# Nix
+.nix-*?
+
+# Editor
+.DS_Store
+*.swp
